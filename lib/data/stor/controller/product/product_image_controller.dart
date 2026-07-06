@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
@@ -9,9 +7,6 @@ import 'package:stors_admin_panel/features/media/models/image_model.dart';
 import 'package:stors_admin_panel/utils/device/device_utility.dart';
 import 'package:stors_admin_panel/utils/helpers/helper_functions.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
-
-// افتراضاً لأسماء الموديلات والحزم لديك
-// import 'package:your_app/models/image_model.dart';
 
 class ProductImageController extends GetxController {
   static ProductImageController get instance => Get.find();
@@ -41,6 +36,9 @@ class ProductImageController extends GetxController {
   final RxList<DropzoneViewController?> additionalImageDropzoneControllers =
       <DropzoneViewController?>[].obs;
 
+  String? _mainImagePath;
+  final List<String> _additionalImagePaths = [];
+
   /// 🌟 دالة توليد بصمة فريدة وسريعة لمحتوى بايتات الصورة لمنع التكرار
   String _generateImageHash(Uint8List bytes) {
     if (bytes.isEmpty) return "";
@@ -49,10 +47,83 @@ class ProductImageController extends GetxController {
     return "${bytes.length}_${bytes.hashCode}_$sampleBytes";
   }
 
+  String? get mainImagePath => _mainImagePath;
+
+  List<String> get additionalImagePaths => _additionalImagePaths;
+
   // ==================== MAIN IMAGE METHODS ====================
 
   /// اختيار الصورة الرئيسية (موبايل وديسكطوب)
   Future<void> selectMainImage(BuildContext context) async {
+    try {
+      mainImageLoading.value = true;
+
+      Uint8List? rawBytes;
+      String? filePath;
+
+      // =========================
+      // 1. اختيار الصورة
+      // =========================
+      if (TDeviceUtils.isDesktopScreen(context)) {
+        final controller = mainImageDropzoneController.value;
+        if (controller == null) return;
+
+        final events = await controller.pickFiles();
+        if (events.isEmpty) return;
+
+        filePath = events.first.name; // fallback للويب
+        rawBytes = await controller.getFileData(events.first);
+      } else {
+        final pickedFile = await imagePicker.pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 100,
+        );
+
+        if (pickedFile == null) return;
+
+        filePath = pickedFile.path; // 🔥 مهم للـ SyncManager
+        rawBytes = await pickedFile.readAsBytes();
+      }
+
+      // =========================
+      // 2. التحقق من البيانات
+      // =========================
+      if (rawBytes == null || rawBytes.isEmpty) {
+        throw "الصورة غير صالحة";
+      }
+
+      // =========================
+      // 3. توليد Hash (Smart Cache Key)
+      // =========================
+      final String imageHash = _generateImageHash(rawBytes);
+
+      mainImageHash.value = imageHash;
+
+      // =========================
+      // 4. حفظ البيانات محلياً
+      // =========================
+      _mainImagePath = filePath; // 🔥 يستخدم في SyncManager لاحقاً
+
+      mainImageBytes.value = rawBytes;
+      mainImageUrl.value = null;
+
+      // =========================
+      // 5. Smart Compression Cache
+      // =========================
+      /*if (!compressionTasks.containsKey(imageHash)) {
+        compressionTasks[imageHash] = THelperFunctions.compressImageDirectly(
+          rawBytes,
+        );
+      }*/
+    } catch (e) {
+      debugPrint("🚨 خطأ في اختيار الصورة الرئيسية: $e");
+      TLoaders.errorSnackBar(title: 'خطأ', message: 'فشل في اختيار الصورة');
+    } finally {
+      mainImageLoading.value = false;
+    }
+  }
+
+  /*Future<void> selectMainImage(BuildContext context) async {
     try {
       mainImageLoading.value = true;
       Uint8List? rawBytes;
@@ -61,14 +132,18 @@ class ProductImageController extends GetxController {
         final controller = mainImageDropzoneController.value;
         if (controller == null) return;
         final events = await controller.pickFiles();
-        if (events.isNotEmpty)
+        if (events.isNotEmpty) {
           rawBytes = await controller.getFileData(events.first);
+        }
       } else {
         final pickedFile = await imagePicker.pickImage(
           source: ImageSource.gallery,
           imageQuality: 100,
         );
-        if (pickedFile != null) rawBytes = await pickedFile.readAsBytes();
+        if (pickedFile != null) {
+          _mainImagePath = pickedFile.path; // ⭐ مهم جداً
+          rawBytes = await pickedFile.readAsBytes();
+        }
       }
 
       if (rawBytes != null && rawBytes.isNotEmpty) {
@@ -93,12 +168,13 @@ class ProductImageController extends GetxController {
       mainImageLoading.value = false;
     }
   }
-
+*/
   /// حذف الصورة الرئيسية
   void removeMainImage() {
     mainImageBytes.value = null;
     mainImageUrl.value = null;
     mainImageHash.value = "";
+    _mainImagePath = null; // 🔥 مهم جداً
   }
 
   // ==================== ADDITIONAL IMAGES METHODS ====================
@@ -112,8 +188,68 @@ class ProductImageController extends GetxController {
     }
   }
 
-  /// إضافة صور إضافية للهاتف المحمول (معالجة متوازية آمنة ومضمونة بنظام الـ Futures)
   Future<void> addMobileAdditionalImages(BuildContext context) async {
+    try {
+      final pickedFiles = await imagePicker.pickMultiImage(imageQuality: 100);
+      if (pickedFiles.isEmpty) return;
+
+      // =========================
+      // 1. استخراج كل الملفات مرة واحدة
+      // =========================
+      final List<XFile> files = pickedFiles;
+
+      final List<Uint8List> bytesList = [];
+      final List<String> pathsList = [];
+      final List<String> hashesList = [];
+
+      // =========================
+      // 2. قراءة الملفات وتجهيز البيانات
+      // =========================
+      for (final file in files) {
+        final bytes = await file.readAsBytes();
+
+        if (bytes.isEmpty) continue;
+
+        final hash = _generateImageHash(bytes);
+
+        bytesList.add(bytes);
+        pathsList.add(file.path); // 🔥 مهم جداً للـ SyncManager
+        hashesList.add(hash);
+      }
+
+      // =========================
+      // 3. إدخال البيانات في الـ Controller (UI Layer)
+      // =========================
+      for (int i = 0; i < bytesList.length; i++) {
+        final bytes = bytesList[i];
+        final path = pathsList[i];
+        final hash = hashesList[i];
+
+        // UI display
+        additionalImageBytes.add(bytes);
+        additionalImageLoading.add(false);
+        additionalImageHashes.add(hash);
+
+        // 🔥 حفظ الـ File Path (أساس الرفع)
+        _additionalImagePaths.add(path);
+
+        // =========================
+        // 4. تجهيز compression مسبق (Smart Cache)
+        // =========================
+        /*if (!compressionTasks.containsKey(hash)) {
+          compressionTasks[hash] = THelperFunctions.compressImageDirectly(
+            bytes,
+          );
+        }*/
+      }
+    } catch (e) {
+      debugPrint("🚨 خطأ في إضافة الصور الإضافية: $e");
+      TLoaders.errorSnackBar(title: 'خطأ', message: 'فشل في إضافة الصور');
+    }
+  }
+
+  /// إضافة صور إضافية للهاتف المحمول (معالجة متوازية آمنة ومضمونة بنظام الـ Futures)
+  /*Future<void> addMobileAdditionalImages(BuildContext context) async {
     try {
       final pickedFiles = await imagePicker.pickMultiImage(imageQuality: 100);
       if (pickedFiles.isEmpty) return;
@@ -146,7 +282,7 @@ class ProductImageController extends GetxController {
       TLoaders.errorSnackBar(title: 'خطأ', message: 'فشل في إضافة الصور');
     }
   }
-
+*/
   /// إضافة صورة إضافية من المعرض الداخلي المخصص لديك
   Future<void> addAdditionalImageFromGallery() async {
     try {
@@ -180,7 +316,6 @@ class ProductImageController extends GetxController {
 
   /// إضافة صور إضافية للويب
   Future<void> addDesktopAdditionalImages() async {
-    // TODO: Implement desktop multiple file selection
     TLoaders.warningSnackBar(
       title: 'تحذير',
       message: 'إضافة صور متعددة غير مدعومة بعد على سطح المكتب',
@@ -193,6 +328,10 @@ class ProductImageController extends GetxController {
       additionalImageBytes.removeAt(index);
       additionalImageLoading.removeAt(index);
       additionalImageHashes.removeAt(index);
+      if (index < _additionalImagePaths.length) {
+        _additionalImagePaths.removeAt(index); // 🔥 مهم
+      }
+
       // الحفاظ على التناسق مع مصفوفة الروابط النصية إذا كانت متطابقة الحجم
       if (index < additionalImageUrls.length) {
         additionalImageUrls.removeAt(index);

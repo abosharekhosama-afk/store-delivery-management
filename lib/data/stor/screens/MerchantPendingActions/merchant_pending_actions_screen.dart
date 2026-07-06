@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/common/widgets/anim/TDelayedSlideIn.dart';
+import 'package:stors_admin_panel/common/widgets/anim/delayed_slide_in.dart';
 import 'package:stors_admin_panel/common/widgets/images/t_rounded_image.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TMerchantActionShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/merchant_action_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/merchant_action_controller.dart';
 import 'package:stors_admin_panel/data/stor/models/cart_item_model.dart';
 import 'package:stors_admin_panel/data/stor/models/store_orders_model.dart';

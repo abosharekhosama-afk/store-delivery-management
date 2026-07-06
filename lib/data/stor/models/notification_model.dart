@@ -82,7 +82,7 @@ class NotificationModel {
     bool? isRead,
   }) {
     return NotificationModel(
-      id: this.id, // المعرف يبقى ثابتاً دائماً
+      id: id, // المعرف يبقى ثابتاً دائماً
       title: title ?? this.title,
       body: body ?? this.body,
       type: type ?? this.type,

@@ -63,7 +63,7 @@ class AccountStatusScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDark
                       ? TColors.darkerGrey
-                      : TColors.grey.withOpacity(0.1),
+                      : TColors.grey.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(TSizes.cardRadiusLg),
                 ),
                 child: Text(

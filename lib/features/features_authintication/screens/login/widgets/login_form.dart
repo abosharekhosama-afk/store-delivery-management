@@ -73,6 +73,7 @@ class TLoginForm extends StatelessWidget {
               ],
             ),
             const SizedBox(height: TSizes.spaceBtwSections),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(

@@ -455,6 +455,7 @@ class StoreOrderRepository extends GetxController {
   }
 */
   /// دالة داخلية: لتحديث حالة المستند الكلي للمتجر ليظهر للمندوب
+  // ignore: unused_element
   void _checkIfStoreOrderIsFullyReady(
     Transaction transaction,
     DocumentReference ref,

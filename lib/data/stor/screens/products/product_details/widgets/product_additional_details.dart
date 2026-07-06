@@ -14,7 +14,7 @@ class TProductAdditionalDetails extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: TColors.grey.withOpacity(0.1),
+        color: TColors.grey.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(

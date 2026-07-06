@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:stors_admin_panel/common/widgets/login_signup/form_divider.dart';
+import 'package:stors_admin_panel/common/widgets/login_signup/social_buttons.dart';
 import 'package:stors_admin_panel/data/Driver/controller/driver_uth_ontroller.dart';
+import 'package:stors_admin_panel/utils/constants/sizes.dart';
 
 class DriverSignupScreen extends StatelessWidget {
   const DriverSignupScreen({super.key});
@@ -113,7 +116,12 @@ class DriverSignupScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: TSizes.spaceBtwSections),
+                    TFormDivider(dividerText: "او"),
+                    Tsocialbuttons(
+                      onTap: () => DriverAuthController.instance.googleSignIn(),
+                    ),
+                    const SizedBox(height: TSizes.spaceBtwSections),
 
                     // العودة لتسجيل الدخول
                     Row(

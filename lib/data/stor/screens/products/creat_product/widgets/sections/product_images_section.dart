@@ -410,9 +410,7 @@ class ProductImagesSection extends StatelessWidget {
                       onPressed: () {
                         if (isMain) {
                           controller.selectMainImage(context);
-                        } else {
-                          // TODO: Implement change for additional images
-                        }
+                        } else {}
                       },
                     ),
                     const SizedBox(width: TSizes.spaceBtwItems),
@@ -424,9 +422,7 @@ class ProductImagesSection extends StatelessWidget {
                       onPressed: () {
                         if (isMain) {
                           controller.removeMainImage();
-                        } else {
-                          // TODO: Implement delete for additional images
-                        }
+                        } else {}
                       },
                       isDestructive: true,
                     ),

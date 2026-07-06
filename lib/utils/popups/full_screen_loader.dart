@@ -57,10 +57,10 @@ class TFullScreenLoader {
               decoration: BoxDecoration(
                 // دعم الوضع الليلي في اللودر
                 color: THelperFunctions.isDarkMode(Get.context!)
-                    ? TColors.dark.withOpacity(0.8)
-                    : TColors.white.withOpacity(0.8),
+                    ? TColors.dark.withValues(alpha: 0.8)
+                    : TColors.white.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.white.withOpacity(0.3)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -119,8 +119,8 @@ class TFullScreenLoader {
           body: Container(
             // جعل الخلفية شبه شفافة مع لون يتناسب مع الوضع الليلي/العادي
             color: THelperFunctions.isDarkMode(Get.context!)
-                ? TColors.dark.withOpacity(0.8)
-                : TColors.white.withOpacity(0.8),
+                ? TColors.dark.withValues(alpha: 0.8)
+                : TColors.white.withValues(alpha: 0.8),
             width: double.infinity,
             height: double.infinity,
             child: Center(

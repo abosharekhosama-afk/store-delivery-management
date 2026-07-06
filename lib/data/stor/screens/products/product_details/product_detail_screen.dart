@@ -123,7 +123,7 @@ class ProductDetailScreen extends StatelessWidget {
                       Text(
                         product.description ?? "لا يوجد وصف.",
                         style: TextStyle(
-                          color: Colors.black.withOpacity(0.7),
+                          color: Colors.black.withValues(alpha: 0.7),
                           height: 1.6,
                           fontSize: 15,
                         ),

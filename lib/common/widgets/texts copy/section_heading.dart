@@ -4,8 +4,8 @@ import 'package:stors_admin_panel/utils/constants/sizes.dart';
 import 'package:stors_admin_panel/utils/constants/text_strings.dart';
 import 'package:stors_admin_panel/utils/helpers/helper_functions.dart';
 
-class sectionHeading extends StatelessWidget {
-  const sectionHeading({
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
     super.key,
     required this.labelText,
     required this.showButtton,

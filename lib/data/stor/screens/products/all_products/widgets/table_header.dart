@@ -42,7 +42,7 @@ class Tableheader extends StatelessWidget {
             TextButton.icon(
               onPressed: onPressed,
               style: TextButton.styleFrom(
-                backgroundColor: TColors.primary.withOpacity(0.1),
+                backgroundColor: TColors.primary.withValues(alpha: 0.1),
                 padding: const EdgeInsets.symmetric(
                   horizontal: TSizes.md,
                   vertical: TSizes.sm,

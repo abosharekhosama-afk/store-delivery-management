@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:stors_admin_panel/data/Driver/controller/driver_profile_controller.dart';
-import 'package:stors_admin_panel/data/reposity/driver/delivery_epository.dart';
+import 'package:stors_admin_panel/data/reposity/driver/delivery_repository.dart';
 
 class DriverBinding extends Bindings {
   @override

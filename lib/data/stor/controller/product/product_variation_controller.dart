@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/product_attributes_controller.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/product_variation_image_controller.dart';
 import 'package:stors_admin_panel/data/stor/models/product_variation_model.dart';
+import 'package:stors_admin_panel/utils/helpers/helper_functions.dart';
 import 'package:stors_admin_panel/utils/popups/dialogs.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/product_addition_controller.dart'; // تأكد من استيراد كونتولر الإضافة
 
@@ -120,15 +123,54 @@ class ProductVariationController extends GetxController {
         );
 
         // 🔥 الحل الحاسم لمزامنة الصور عند التوليد:
-        // نمر على القيم الفردية للمتغير الحالي (مثل: "أحمر"، "XL")
-        // ونرى إن كانت إحداها تمتلك صورة مرفوعة في صفحة الخصائص
-        for (var val in combintion) {
-          final trimVal = val.trim();
-          if (attImageValue.containsKey(trimVal)) {
-            // ربط الصورة بـ ID المتغير المدمج في كونتولر صور المتغيرات
+        // ===============================================================
+        // ربط صورة الخاصية (مثل اللون الأحمر) بالفاريشن الجديد.
+        // لا نكتفي بعرض الصورة فقط، وإنما نقوم أيضاً بتهيئة جميع
+        // البيانات التي تحتاجها مرحلة الحفظ والرفع لاحقاً.
+        // ===============================================================
+        for (final value in combintion) {
+          final String trimValue = value.trim();
+
+          // هل لهذه القيمة صورة؟
+          if (attImageValue.containsKey(trimValue)) {
+            // البايتات الأصلية للصورة.
+            final Uint8List imageBytes = attImageValue[trimValue]!;
+
+            // -----------------------------------------------------------
+            // 1- إنشاء Hash للصورة.
+            // هذا هو المفتاح الذي تعتمد عليه مرحلة الحفظ لمعرفة
+            // هل الصورة جديدة أم مكررة.
+            // -----------------------------------------------------------
+            final String imageHash = variationImageController.generateImageHash(
+              imageBytes,
+            );
+
+            // -----------------------------------------------------------
+            // 2- ربط الفاريشن بهذا الـ Hash.
+            // uploadDummyData تعتمد على هذه الخريطة بالكامل.
+            // -----------------------------------------------------------
+            variationImageController.variationImageHashes[variationId] =
+                imageHash;
+
+            // -----------------------------------------------------------
+            // 3- عرض الصورة مباشرة في الواجهة.
+            // المستخدم يرى الصورة فوراً بدون انتظار الضغط.
+            // -----------------------------------------------------------
             variationImageController.variationImageBytes[variationId] =
-                attImageValue[trimVal];
-            break; // نكتفي بصورة واحدة للمتغير في حال وجود أكثر من خاصية مصورة
+                imageBytes;
+
+            // -----------------------------------------------------------
+            // 4- جدولة عملية الضغط في الخلفية.
+            // إذا كانت الصورة مستخدمة في أكثر من فاريشن فلن يتم
+            // إنشاء Future جديد وإنما سيستخدم الموجود.
+            // -----------------------------------------------------------
+            variationImageController.compressionTasks.putIfAbsent(
+              imageHash,
+              () => THelperFunctions.compressImageDirectly(imageBytes),
+            );
+
+            // نكتفي بصورة واحدة لهذا الفاريشن.
+            break;
           }
         }
 

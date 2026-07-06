@@ -11,6 +11,10 @@ import 'package:stors_admin_panel/data/stor/controller/product/product_image_con
 import 'package:stors_admin_panel/data/stor/controller/product/product_variation_image_controller.dart';
 import 'package:stors_admin_panel/data/stor/models/brand_model.dart';
 import 'package:stors_admin_panel/data/stor/models/category_model.dart';
+import 'package:stors_admin_panel/data/stor/models/nnn/offline_queue.dart';
+import 'package:stors_admin_panel/data/stor/models/nnn/sync_action_type.dart';
+import 'package:stors_admin_panel/data/stor/models/nnn/upload_plan.dart';
+import 'package:stors_admin_panel/data/stor/models/nnn/upload_state.dart';
 import 'package:stors_admin_panel/data/stor/models/product_category_model.dart';
 import 'package:stors_admin_panel/data/stor/models/product_model.dart';
 import 'package:stors_admin_panel/data/stor/models/product_variation_model.dart';
@@ -20,10 +24,11 @@ import 'package:stors_admin_panel/utils/exceptions/firebase_exceptions.dart';
 import 'package:stors_admin_panel/utils/exceptions/format_exceptions.dart';
 import 'package:stors_admin_panel/utils/exceptions/platform_exceptions.dart';
 import 'package:stors_admin_panel/utils/helpers/cloud_helper_functions.dart';
-import 'package:stors_admin_panel/utils/helpers/helper_functions.dart';
 import 'package:stors_admin_panel/utils/helpers/network_manager.dart';
 import 'package:stors_admin_panel/utils/popups/full_screen_loader.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
+
+import '../../stor/models/nnn/sync_manager.dart';
 
 class ProductRepository extends GetxController {
   static ProductRepository get instance => Get.find();
@@ -132,6 +137,103 @@ class ProductRepository extends GetxController {
     }
   }
 
+  Future<void> uploadProduct(ProductModel product) async {
+    try {
+      // =========================
+      // 1. تجهيز البيانات الأساسية فقط
+      // =========================
+
+      final additionController = Get.find<ProductAdditionController>();
+      additionController.uploadProgress.value = 0.0;
+
+      // إنشاء ID إذا غير موجود
+      if (product.id.isEmpty) {
+        product.id = DateTime.now().millisecondsSinceEpoch.toString();
+      }
+
+      // ترتيب عشوائي
+      product.sortId = Random().nextInt(1000000);
+
+      // كلمات البحث
+      product.searchKeywords = ProductModel.generateKeywords(
+        product.title,
+        product.description,
+        product.tags,
+      );
+
+      product.titleLowercase = product.title.toLowerCase();
+
+      // =========================
+      // 2. جلب المسارات فقط (بدون رفع)
+      // =========================
+
+      final imageController = ProductImageController.instance;
+      final variationController = Get.find<ProductVariationImageController>();
+
+      final mainImagePath = imageController.mainImagePath;
+
+      final additionalImagePaths = imageController.additionalImagePaths
+          .where((e) => e.isNotEmpty)
+          .toList();
+
+      final Map<String, String> variationImagePaths = {};
+
+      final variations = product.productVariation ?? [];
+
+      for (final variation in variations) {
+        final vId = variation.id.trim();
+        final path = variationController.variationImagePaths[vId];
+
+        if (path != null) {
+          variationImagePaths[vId] = path;
+        }
+      }
+
+      // =========================
+      // 3. إنشاء UploadPlan (الـ Core)
+      // =========================
+
+      final plan = UploadPlan(
+        id: product.id,
+        type: SyncActionType.uploadProduct,
+        payload: product.toJson(),
+
+        mainImagePath: mainImagePath,
+        additionalImagePaths: additionalImagePaths,
+        variationImagePaths: variationImagePaths,
+
+        documentPaths: const [],
+        videoPaths: const [],
+        otherFiles: const [],
+
+        status: UploadState.pending.name,
+      );
+
+      // =========================
+      // 4. حفظ العملية في Queue
+      // =========================
+
+      await OfflineQueue.addPlan(plan);
+
+      // =========================
+      // 5. تشغيل SyncManager (مرة واحدة فقط)
+      // =========================
+
+      SyncManager.instance.start();
+
+      // =========================
+      // 6. UI Feedback فقط
+      // =========================
+
+      TLoaders.successSnackBar(
+        title: "تمت الإضافة",
+        message: "تمت إضافة المنتج إلى قائمة الرفع وسيتم رفعه تلقائياً",
+      );
+    } catch (e) {
+      TLoaders.errorSnackBar(title: "خطأ", message: e.toString());
+    }
+  }
+
   Future<void> uploadDummyData(ProductModel product) async {
     // 1. تصفير النسبة المئوية عند بدء عملية جديدة
     // افترضنا أن uploadProgress معرف في ProductAdditionController
@@ -159,12 +261,12 @@ class ProductRepository extends GetxController {
 
     try {
       // 3. التحقق من الاتصال
-      final isConnected = await NetworkManager.instance.isConnected();
-      if (!isConnected) {
+      if (!NetworkManager.instance.isConnected.value) {
         TLoaders.errorSnackBar(
-          title: "لا يوجد اتصال",
-          message: "يرجى التحقق من الإنترنت",
+          title: "تم الحفظ محلياً",
+          message: "سيتم رفع المنتج عند عودة الاتصال",
         );
+
         return;
       }
 
@@ -280,46 +382,6 @@ class ProductRepository extends GetxController {
         product.images = await Future.wait(additionalUploadTasks);
       }
 
-      /*
-      // --- المرحلة الأولى: رفع الصورة الرئيسية ---
-      if (mainImageBytes != null && mainImageBytes.isNotEmpty) {
-        // الضغط يحدث في Isolate (خلفية) تلقائياً بناءً على تعديلنا السابق
-        final compressedMain = await THelperFunctions.compressImageData(
-          mainImageBytes,
-        );
-        product.thumbnail = await TCloudHelperFunctions.uploadImageData(
-          path: "Products/Images",
-          imageData: compressedMain,
-          imageName: "${product.id}_main.jpg",
-        );
-        updateProgress(); // تحديث النسبة
-      } else if (product.thumbnail.isEmpty) {
-        throw 'يجب تحديد صورة رئيسية للمنتج';
-      }
-
-      // --- المرحلة الثانية: رفع الصور الإضافية (بشكل متوازي) ---
-      if (additionalBytes.isNotEmpty) {
-        final List<Future<String>> additionalUploadTasks = additionalBytes
-            .asMap()
-            .entries
-            .map((entry) async {
-              final compressed = await THelperFunctions.compressImageData(
-                entry.value,
-              );
-              final url = await TCloudHelperFunctions.uploadImageData(
-                path: "Products/Images",
-                imageData: compressed,
-                imageName: "${product.id}_additional_${entry.key}.jpg",
-              );
-              updateProgress(); // تحديث النسبة فور انتهاء كل صورة
-              return url;
-            })
-            .toList();
-
-        product.images = await Future.wait(additionalUploadTasks);
-      }
-      */
-
       // --- المرحلة الثالثة: رفع صور التنوعات (هندسة خالية من الأخطاء ومانعة للتكرار) ---
       // خريطة محلية لعملية الرفع الحالية: مفتاحها (بصمة الصورة) وقيمتها (رابط الرفع في الفايربيس)
       Map<String, String> uploadedFirebaseUrlsMap = {};
@@ -389,266 +451,6 @@ class ProductRepository extends GetxController {
           updateProgress();
         }
       }
-
-      /*
-      // --- المرحلة الثالثة: رفع صور التنوعات (مؤمنة ومحمية من الفشل) ---
-      Map<String, String> uploadedImagesMap = {};
-
-      if (product.productType == ProductType.variable.name &&
-          variations.isNotEmpty) {
-        for (var variation in variations) {
-          final String vId = variation.id.trim();
-
-          // 1. التحقق من انتهاء الضغط في الخلفية (لحماية الصور التي ما زالت تحت المعالجة)
-          int retryCount = 0;
-          while (variationImageController.variationImageLoading[vId] == true &&
-              retryCount < 10) {
-            debugPrint(
-              "⏳ الانتظار ثانية لانتهاء ضغط الصورة في الخلفية لمتغير: $vId",
-            );
-            await Future.delayed(const Duration(seconds: 1));
-            retryCount++;
-          }
-
-          // 2. جلب البايتات من الكاش
-          Uint8List? compressedBytes =
-              variationImageController.variationImageBytes[vId];
-
-          // 💡 حزام أمان إضافي: إذا لم يجد البايتات بالـ ID المباشر، نجرب الدالة الذكية المكتوبة مسبقاً لديك
-          if (compressedBytes == null || compressedBytes.isEmpty) {
-            compressedBytes = variationImageController.getImageBytes(vId);
-          }
-
-          // 3. التحقق المعالج والآمن للبايتات قبل اتخاذ قرار الرفع
-          if (compressedBytes != null && compressedBytes.isNotEmpty) {
-            // 🔥 [تأمين الضغط الإجباري]: إذا كانت البايتات المسترجعة لا تزال بحجمها الكبير (أكبر من 300 كيلوبايت)
-            // فهذا يعني أن الكاش يحتوي على الصورة الخام، ونقوم بضغطها فوراً هنا لحل المشكلة نهائياً.
-            if (compressedBytes.length > 300 * 1024) {
-              debugPrint(
-                "⚡ تنبيه: كاش الفاريشن $vId غير مضغوط، جاري الضغط المباشر الآن...",
-              );
-              compressedBytes = await THelperFunctions.compressImageDirectly(
-                compressedBytes,
-              );
-              // تحديث الكاش لكي لا تتكرر العملية
-              variationImageController.variationImageBytes[vId] =
-                  compressedBytes;
-            }
-
-            // حساب بصمة حقيقية للملف لمنع تكرار رفع نفس الصورة لفاريشنز مختلفة
-            final String imageHash =
-                "${compressedBytes.length}_${compressedBytes.first}_${compressedBytes.last}";
-
-            // فحص كاش الروابط الحالي
-            if (uploadedImagesMap.containsKey(imageHash)) {
-              variation.image = uploadedImagesMap[imageHash]!;
-              debugPrint(
-                "🎯 تم تعيين الرابط من كاش العملية الحالية للفاريشن: $vId",
-              );
-            } else if (variationImageController.variationImageUrls[vId] !=
-                    null &&
-                variationImageController.variationImageUrls[vId]!.isNotEmpty) {
-              variation.image =
-                  variationImageController.variationImageUrls[vId]!;
-              debugPrint(
-                "🎯 تم تعيين الرابط الجاهز المسترجع من كاش الخلفية للفاريشن: $vId",
-              );
-            } else {
-              // الرفع الفعلي للبايتات المضغوطة والمؤكدة بنسبة 100%
-              debugPrint(
-                "🚀 جاري رفع صورة الفاريشن ($vId) المضغوطة بنجاح (${(compressedBytes.length / 1024).toStringAsFixed(1)} KB)...",
-              );
-
-              final imageUrl = await TCloudHelperFunctions.uploadImageData(
-                path: "Products/Variations",
-                imageData: compressedBytes,
-                imageName: "Var_${product.id}_$vId.jpg",
-              );
-
-              uploadedImagesMap[imageHash] = imageUrl;
-              variation.image = imageUrl;
-
-              // تحديث كاش الواجهة العام بالرابط الجديد
-              variationImageController.variationImageUrls[vId] = imageUrl;
-            }
-          } else {
-            // في حال لم يجد بايتات مطلقاً (تعديل منتج بدون تغيير الصورة مثلاً)، نستخدم الرابط القديم المتوفر
-            final existingUrl =
-                variationImageController.variationImageUrls[vId];
-            if (existingUrl != null && existingUrl.isNotEmpty) {
-              variation.image = existingUrl;
-            }
-          }
-
-          updateProgress();
-        }
-      }
-      */
-
-      /*
-      // --- المرحلة الثالثة: رفع صور التنوعات (مؤمنة ومربوطة بكاش الخلفية) ---
-      Map<String, String> uploadedImagesMap = {};
-
-      if (product.productType == ProductType.variable.name &&
-          variations.isNotEmpty) {
-        for (var variation in variations) {
-          final String vId = variation.id.trim();
-
-          // 🌟 أولاً: التحقق من انتهاء الضغط في الخلفية. إذا كانت الصورة لا تزال تضغط، ننتظرها!
-          int retryCount = 0;
-          while (variationImageController.variationImageLoading[vId] == true &&
-              retryCount < 10) {
-            debugPrint(
-              "⏳ الانتظار ثانية لانتهاء ضغط الصورة في الخلفية لمتغير: $vId",
-            );
-            await Future.delayed(const Duration(seconds: 1));
-            retryCount++;
-          }
-
-          // 🌟 ثانياً: جلب البايتات المضغوطة مباشرة من الخريطة المحدثة بالخلفية
-          final Uint8List? compressedBytes =
-              variationImageController.variationImageBytes[vId];
-
-          if (compressedBytes != null && compressedBytes.isNotEmpty) {
-            // حساب بصمة حقيقية سريعة للملف المضغوط
-            final String imageHash =
-                "${compressedBytes.length}_${compressedBytes.first}_${compressedBytes.last}";
-
-            // 1. التحقق من كاش الروابط لمنع التكرار (سواء كاش الدورة الحالية أو كاش الدالة الخلفية)
-            if (uploadedImagesMap.containsKey(imageHash)) {
-              variation.image = uploadedImagesMap[imageHash]!;
-              debugPrint("🎯 تم تعيين الرابط من كاش العملية الحالية");
-            } else if (variationImageController.variationImageUrls[vId] !=
-                    null &&
-                variationImageController.variationImageUrls[vId]!.isNotEmpty) {
-              // إذا كانت دالة الخلفية قد وجدت الرابط مسبقاً ووفرت علينا الرفع
-              variation.image =
-                  variationImageController.variationImageUrls[vId]!;
-              debugPrint(
-                "🎯 تم تعيين الرابط الجاهز المسترجع من كاش الخلفية المسبق",
-              );
-            } else {
-              // 2. إذا لم تكن مرفوعة مسبقاً، نرفع البايتات المضغوطة (التي تأكدنا أنها مستخرجة من الخريطة)
-              debugPrint(
-                "🚀 جاري رفع الصورة المضغوطة المستخرجة من الكاش (${(compressedBytes.length / 1024).toStringAsFixed(1)} KB)...",
-              );
-
-              final imageUrl = await TCloudHelperFunctions.uploadImageData(
-                path: "Products/Variations",
-                imageData:
-                    compressedBytes, // <--- البايتات المضغوطة الحقيقية هنا
-                imageName: "Var_${product.id}_$vId.jpg",
-              );
-
-              uploadedImagesMap[imageHash] = imageUrl;
-              variation.image = imageUrl;
-
-              // تحديث كاش الواجهة العام بالرابط الجديد لاستخدامه مستقبلاً
-              variationImageController.variationImageUrls[vId] = imageUrl;
-            }
-          } else {
-            // التعامل مع الروابط النصية الموجودة مسبقاً في حال لم يختر صورة جديدة
-            final existingUrl =
-                variationImageController.variationImageUrls[vId];
-            if (existingUrl != null) variation.image = existingUrl;
-          }
-
-          updateProgress();
-        }
-      }
-      */
-
-      // --- المرحلة الثالثة: رفع صور التنوعات (بشكل متوازي) ---
-      //*/ --- المرحلة الثالثة: رفع صور التنوعات (بشكل ذكي) ---
-      /*
-      Map<String, String> uploadedImagesMap =
-          {}; // مفتاحها بصمة الصورة وقيمتها الرابط
-
-      if (product.productType == ProductType.variable.name &&
-          variations.isNotEmpty) {
-        // نستخدم حلقة عادية أو Future.forEach للتحكم في الـ Map بشكل آمن
-        for (var variation in variations) {
-          final bytes = variationImageController.getImageBytes(
-            variation.id.trim(),
-          );
-
-          if (bytes != null && bytes.isNotEmpty) {
-            // 1. توليد بصمة فريدة لمحتوى الصورة (MD5 أو SHA256)
-            // هذا يضمن أن الصور المتطابقة محتوياً سيكون لها نفس الـ Key
-            final String imageHash = bytes.hashCode
-                .toString(); // أو استخدم حزمة crypto لعمل md5(bytes)
-
-            // 2. التحقق مما إذا كانت هذه الصورة قد رُفعت بالفعل في هذه العملية
-            if (uploadedImagesMap.containsKey(imageHash)) {
-              // إذا كانت موجودة، نأخذ الرابط فوراً دون رفع
-              variation.image = uploadedImagesMap[imageHash]!;
-            } else {
-              // إذا لم تكن موجودة، نقوم بضغطها ورفعها
-              /*final compressedVar = await THelperFunctions.compressImageData(
-                bytes,
-              );*/
-
-              final imageUrl = await TCloudHelperFunctions.uploadImageData(
-                path: "Products/Variations",
-                imageData: bytes,
-                imageName: "Var_${product.id}_${variation.id}.jpg",
-              );
-
-              // تخزين الرابط في الـ Map لاستخدامه مع المتغيرات القادمة المتشابهة
-              uploadedImagesMap[imageHash] = imageUrl;
-              variation.image = imageUrl;
-            }
-          } else {
-            // التعامل مع الروابط الموجودة مسبقاً
-            final existingUrl =
-                variationImageController.variationImageUrls[variation.id];
-            if (existingUrl != null) variation.image = existingUrl;
-          }
-
-          updateProgress();
-        }
-      }*/
-      /*Map<Uint8List?, String> varImaUrl = {};
-      if (product.productType == ProductType.variable.name &&
-          variations.isNotEmpty) {
-        final List<Future<void>> variationTasks = variations.map((
-          variation,
-        ) async {
-          final bytes = variationImageController.getImageBytes(
-            variation.id.trim(),
-          );
-
-          if (bytes != null && bytes.isNotEmpty) {
-            final compressedVar = await THelperFunctions.compressImageData(
-              bytes,
-            );
-            if (varImaUrl.containsKey(bytes)) {
-              variation.image =
-                  varImaUrl[bytes] ??
-                  await TCloudHelperFunctions.uploadImageData(
-                    path: "Products/Variations",
-                    imageData: compressedVar,
-                    imageName: "Var_${product.id}_${variation.id}.jpg",
-                  );
-            } else {
-              final imageUrl = await TCloudHelperFunctions.uploadImageData(
-                path: "Products/Variations",
-                imageData: compressedVar,
-                imageName: "Var_${product.id}_${variation.id}.jpg",
-              );
-              varImaUrl[bytes] = imageUrl;
-              variation.image = imageUrl;
-            }
-          } else {
-            final existingUrl =
-                variationImageController.variationImageUrls[variation.id];
-            if (existingUrl != null) variation.image = existingUrl;
-          }
-          updateProgress(); // تحديث النسبة فور انتهاء كل متغير
-        }).toList();
-
-        await Future.wait(variationTasks);
-      }*/
 
       // --- المرحلة الرابعة: حفظ بيانات المنتج في Firestore ---
       product.date = DateTime.now();
@@ -1283,7 +1085,7 @@ class ProductRepository extends GetxController {
       }
 
       // التحقق من الاتصال بالإنترنت
-      final isConnected = await NetworkManager.instance.isConnected();
+      final isConnected = NetworkManager.instance.isConnected();
       if (!isConnected) {
         TFullScreenLoader.stopLoading();
         throw 'لا يوجد اتصال بالإنترنت';

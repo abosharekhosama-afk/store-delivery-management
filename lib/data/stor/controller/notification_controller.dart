@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:stors_admin_panel/data/reposity/repositories.authentication/authentication_repository.dart';
 import 'package:stors_admin_panel/data/stor/models/notification_model.dart';
@@ -128,7 +129,7 @@ class NotificationControllerForScreen extends GetxController {
             NotificationModel.getFieldIsRead: true,
           });
     } catch (e) {
-      print("Error marking notification as opened: $e");
+      debugPrint("Error marking notification as opened: $e");
       // هنا اختياري: يمكنك إعادة القيمة لـ false إذا فشل الاتصال بالإنترنت تماماً
     }
   }

@@ -35,7 +35,7 @@ class SalesGrowthChart extends StatelessWidget {
               dotData: const FlDotData(show: true),
               belowBarData: BarAreaData(
                 show: true,
-                color: TColors.primary.withOpacity(0.1),
+                color: TColors.primary.withValues(alpha: 0.1),
               ),
             ),
           ],

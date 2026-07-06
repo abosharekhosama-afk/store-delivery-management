@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:stors_admin_panel/common/widgets/texts%20copy/TProductsTitleText.dart';
+import 'package:stors_admin_panel/common/widgets/texts%20copy/products_title_text.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
 
 class TTextProductDetail extends StatelessWidget {

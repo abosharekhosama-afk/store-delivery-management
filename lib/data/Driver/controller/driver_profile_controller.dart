@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:stors_admin_panel/data/Driver/model/driver_model.dart';
-import 'package:stors_admin_panel/data/reposity/driver/delivery_epository.dart';
+import 'package:stors_admin_panel/data/reposity/driver/delivery_repository.dart';
 import 'package:stors_admin_panel/data/reposity/repositories.authentication/authentication_repository.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
 

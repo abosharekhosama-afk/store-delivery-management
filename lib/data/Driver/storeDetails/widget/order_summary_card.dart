@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:stors_admin_panel/data/Driver/controller/store_orders_detail_controller.dart';
-import 'package:stors_admin_panel/data/Driver/storeDetails/widget/orderItems_checklist_sheet.dart';
+import 'package:stors_admin_panel/data/Driver/storeDetails/widget/order_items_checklist_sheet.dart';
 import 'package:stors_admin_panel/data/stor/models/store_orders_model.dart';
 import 'package:stors_admin_panel/utils/constants/enums.dart';
 

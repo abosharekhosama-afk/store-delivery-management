@@ -46,7 +46,7 @@ class StoreSignupController extends GetxController {
         return;
       }
 
-      final isConected = await NetworkManager.instance.isConnected();
+      final isConected = NetworkManager.instance.isConnected();
       if (!isConected) {
         TFullScreenLoader.stopLoading();
         TLoaders.warningSnackBar(

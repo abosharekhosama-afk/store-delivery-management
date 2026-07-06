@@ -28,7 +28,7 @@ class TLoaders {
               margin: const EdgeInsets.symmetric(horizontal: 30),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30),
-                color: Colors.black.withOpacity(0.6),
+                color: Colors.black.withValues(alpha: 0.6),
               ),
               child: Center(
                 child: Text(
@@ -68,17 +68,17 @@ class TLoaders {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(
-                0.5,
+              color: Colors.white.withValues(
+                alpha: 0.5,
               ), // الشفافية البيضاء الفاتحة للنجاح
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Colors.green.withOpacity(0.25),
+                color: Colors.green.withValues(alpha: 0.25),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 15,
                   spreadRadius: 1,
                 ),
@@ -138,12 +138,12 @@ class TLoaders {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(
-                  0.12,
+                color: Colors.red.withValues(
+                  alpha: 0.12,
                 ), // طبقة حمراء خفيفة جداً زجاجية
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.red.withOpacity(0.25),
+                  color: Colors.red.withValues(alpha: 0.25),
                   width: 1,
                 ),
               ),
@@ -202,17 +202,17 @@ class TLoaders {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(
-                0.15,
+              color: Colors.orange.withValues(
+                alpha: 0.15,
               ), // طبقة برتقالية خفيفة زجاجية
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Colors.orange.withOpacity(0.3),
+                color: Colors.orange.withValues(alpha: 0.3),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.orange.withOpacity(0.02),
+                  color: Colors.orange.withValues(alpha: 0.02),
                   blurRadius: 15,
                   spreadRadius: 1,
                 ),

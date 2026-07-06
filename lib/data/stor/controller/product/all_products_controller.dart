@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:hive/hive.dart';
-import 'package:stors_admin_panel/common/widgets/dialog/TPriceUpdateDialog.dart';
+import 'package:stors_admin_panel/common/widgets/dialog/price_update_dialog.dart';
 import 'package:stors_admin_panel/data/reposity/product/product_repository.dart';
 import 'package:stors_admin_panel/data/stor/models/product_model.dart';
 import 'package:stors_admin_panel/utils/constants/enums.dart';
@@ -39,6 +39,7 @@ class AllProductsController extends GetxController {
 
   @override
   void onInit() {
+    super.onInit();
     // ربط مستمع التمرير
     scrollController.addListener(_scrollListener);
 

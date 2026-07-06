@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/common/widgets/anim/TDelayedSlideIn.dart';
+import 'package:stors_admin_panel/common/widgets/anim/delayed_slide_in.dart';
 import 'package:stors_admin_panel/common/widgets/appbar/appbar.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/NotificationShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/notification_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/notification_controller.dart';
 import 'package:stors_admin_panel/data/stor/screens/Notification/notification_card.dart';
 import 'package:stors_admin_panel/utils/constants/colors.dart';
@@ -70,11 +70,11 @@ class NotificationScreen extends StatelessWidget {
               margin: const EdgeInsets.all(16.0),
               padding: const EdgeInsets.all(6.0),
               decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(
-                  0.08,
+                color: Colors.grey.withValues(
+                  alpha: 0.08,
                 ), // خلفية ناعمة محيطة بالشريط
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
               ),
               child: Row(
                 children: filterOptions.map((filter) {
@@ -98,7 +98,7 @@ class NotificationScreen extends StatelessWidget {
                             boxShadow: [
                               if (isSelected)
                                 BoxShadow(
-                                  color: TColors.primary.withOpacity(0.3),
+                                  color: TColors.primary.withValues(alpha: 0.3),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),

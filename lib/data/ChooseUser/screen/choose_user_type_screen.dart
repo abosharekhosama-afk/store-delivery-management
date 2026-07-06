@@ -118,7 +118,10 @@ class ChooseUserTypeScreen extends StatelessWidget {
               offset: const Offset(0, 8), // تأثير ظل خفيف للأسفل
             ),
           ],
-          border: Border.all(color: Colors.grey.withAlpha((0.1 * 255).round()), width: 1),
+          border: Border.all(
+            color: Colors.grey.withAlpha((0.1 * 255).round()),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -166,5 +169,3 @@ class ChooseUserTypeScreen extends StatelessWidget {
     );
   }
 }
-
-

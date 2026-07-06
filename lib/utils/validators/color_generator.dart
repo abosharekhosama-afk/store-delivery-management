@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 void main() {
   // القواعد الأساسية للألوان لإنتاج التدرجات الاحترافية
   final List<Map<String, dynamic>> baseColors = [
@@ -286,7 +288,7 @@ void main() {
   }
 
   // طباعة ومراجعة العدد للتأكيد المطلق
-  print(
+  debugPrint(
     "🎯 تم توليد قاعدة البيانات بنجاح! إجمالي الألوان المستخرجة: ${finalColorList.length} لون.",
   );
 
@@ -302,5 +304,5 @@ void main() {
   ).convert(finalColorList);
   file.writeAsStringSync(jsonContent);
 
-  print("💾 تم حفظ الملف بنجاح في المسار التالي: ${file.absolute.path}");
+  debugPrint("💾 تم حفظ الملف بنجاح في المسار التالي: ${file.absolute.path}");
 }

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/data/reposity/driver/delivery_epository.dart';
+import 'package:stors_admin_panel/data/reposity/driver/delivery_repository.dart';
 import 'package:stors_admin_panel/data/stor/models/store_orders_model.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/address_model.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/user_stor_model.dart';
@@ -154,11 +154,11 @@ class ReadyStoresController extends GetxController {
       }
 
       final address = AddressModel.fromMap(store[StoreModel.getAddressModel]);
-      print("cite :${address.city}");
-      print("district :${address.district}");
-      print("selectedCity :${selectedCity.value}");
-      print("selectedDistrict :${selectedDistrict.value}");
-      print("noumber of allReadyStores: ${allReadyStores.length}");
+      debugPrint("cite :${address.city}");
+      debugPrint("district :${address.district}");
+      debugPrint("selectedCity :${selectedCity.value}");
+      debugPrint("selectedDistrict :${selectedDistrict.value}");
+      debugPrint("noumber of allReadyStores: ${allReadyStores.length}");
       // فلترة المحافظة (مثل: غزة، الشمال، الوسطى...)
       bool matchesGov =
           (selectedDistrict.value == "الكل") ||
@@ -173,13 +173,13 @@ class ReadyStoresController extends GetxController {
     }).toList();
 
     for (int i = 0; i < tempStores.length; i++) {
-      print("order : ${tempStores[i]['ordersCount']}");
+      debugPrint("order : ${tempStores[i]['ordersCount']}");
     }
     // ترتيب المتاجر حسب عدد الطلبات المجهزة (الأعلى أولاً)
     tempStores.sort((a, b) => b['ordersCount'].compareTo(a['ordersCount']));
 
     filteredStores.assignAll(tempStores);
-    print("noumber of orders: ${filteredStores.length}");
+    debugPrint("noumber of orders: ${filteredStores.length}");
   }
 
   void updateCity(String city) {

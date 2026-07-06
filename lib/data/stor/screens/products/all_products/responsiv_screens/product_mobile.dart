@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/common/widgets/anim/TDelayedSlideIn.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TProductCardShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/anim/delayed_slide_in.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/product_card_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/all_products_controller.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/product_addition_controller.dart';
-import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/TableHeader.dart';
+import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/table_header.dart';
 import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/product_card_mobile.dart';
 import 'package:stors_admin_panel/routes/routes.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';

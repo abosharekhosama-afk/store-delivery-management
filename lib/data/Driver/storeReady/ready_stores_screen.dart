@@ -69,16 +69,16 @@ class ReadyStoresScreen extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: isHighPriority
-                                ? Colors.red.withOpacity(0.1)
-                                : Colors.black.withOpacity(0.04),
+                                ? Colors.red.withValues(alpha: 0.1)
+                                : Colors.black.withValues(alpha: 0.04),
                             blurRadius: 15,
                             offset: const Offset(0, 8),
                           ),
                         ],
                         border: Border.all(
                           color: isHighPriority
-                              ? Colors.red.withOpacity(0.3)
-                              : TColors.grey.withOpacity(0.2),
+                              ? Colors.red.withValues(alpha: 0.3)
+                              : TColors.grey.withValues(alpha: 0.2),
                           width: 1,
                         ),
                       ),
@@ -109,7 +109,9 @@ class ReadyStoresScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: isHighPriority
                                           ? Colors.red.shade50
-                                          : TColors.primary.withOpacity(0.1),
+                                          : TColors.primary.withValues(
+                                              alpha: 0.1,
+                                            ),
                                       borderRadius: BorderRadius.circular(15),
                                     ),
                                     child: Icon(
@@ -188,7 +190,7 @@ class ReadyStoresScreen extends StatelessWidget {
                                                   (isHighPriority
                                                           ? Colors.red
                                                           : TColors.primary)
-                                                      .withOpacity(0.3),
+                                                      .withValues(alpha: 0.3),
                                               blurRadius: 8,
                                               offset: const Offset(0, 4),
                                             ),
@@ -263,7 +265,9 @@ Widget _buildLocationFilter(
                         ? TColors.darkerGrey
                         : TColors.softGrey,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: TColors.grey.withOpacity(0.3)),
+                    border: Border.all(
+                      color: TColors.grey.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
@@ -326,7 +330,7 @@ Widget _buildLocationFilter(
                               border: Border.all(
                                 color: isSelected
                                     ? TColors.primary
-                                    : TColors.grey.withOpacity(0.5),
+                                    : TColors.grey.withValues(alpha: 0.5),
                               ),
                             ),
                             child: Center(
@@ -360,6 +364,7 @@ Widget _buildLocationFilter(
   );
 }
 
+// ignore: unused_element
 Widget _buildPriorityTag(int count) {
   if (count < 5) {
     return const SizedBox.shrink(); // لا يظهر شيء إذا كانت الطلبات أقل من 5

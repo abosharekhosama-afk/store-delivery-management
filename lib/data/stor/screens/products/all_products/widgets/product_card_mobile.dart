@@ -72,7 +72,7 @@ class TProductCardMobile extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: TColors.error.withOpacity(0.9),
+                  color: TColors.error.withValues(alpha:lpha:lpha:0.9),
                   borderRadius: BorderRadius.circular(TSizes.borderRadiusLg),
                 ),
                 child: const Column(
@@ -131,7 +131,7 @@ class TProductCardMobile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(TSizes.borderRadiusLg),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withOpacity(0.2),
+                        color: Colors.blue.withValues(alpha: 0.2),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -178,12 +178,15 @@ class TProductCardMobile extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
-                      colors: [TColors.error.withOpacity(0.8), TColors.error],
+                      colors: [
+                        TColors.error.withValues(alpha: 0.8),
+                        TColors.error,
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(TSizes.borderRadiusLg),
                     boxShadow: [
                       BoxShadow(
-                        color: TColors.error.withOpacity(0.2),
+                        color: TColors.error.withValues(alpha: 0.2),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -217,11 +220,13 @@ class TProductCardMobile extends StatelessWidget {
               color: dark ? TColors.dark : Colors.white,
               borderRadius: BorderRadius.circular(TSizes.borderRadiusLg),
               border: Border.all(
-                color: dark ? TColors.darkGrey : TColors.grey.withOpacity(0.2),
+                color: dark
+                    ? TColors.darkGrey
+                    : TColors.grey.withValues(alpha: 0.2),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   blurRadius: 15,
                   offset: const Offset(0, 8),
                 ),
@@ -254,8 +259,8 @@ class TProductCardMobile extends StatelessWidget {
                               color:
                                   product.productVisibility ==
                                       ProductVisibility.published
-                                  ? Colors.green.withOpacity(0.9)
-                                  : Colors.orange.withOpacity(0.9),
+                                  ? Colors.green.withValues(alpha: 0.9)
+                                  : Colors.orange.withValues(alpha: 0.9),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -332,7 +337,7 @@ class TProductCardMobile extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
-                                  color: TColors.grey.withOpacity(0.1),
+                                  color: TColors.grey.withValues(alpha: 0.1),
                                   borderRadius: const BorderRadius.horizontal(
                                     right: Radius.circular(10),
                                   ),
@@ -364,8 +369,8 @@ class TProductCardMobile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: isOutOfStock
-            ? TColors.error.withOpacity(0.1)
-            : Colors.green.withOpacity(0.1),
+            ? TColors.error.withValues(alpha: 0.1)
+            : Colors.green.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(

@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:stors_admin_panel/data/Driver/model/driver_model.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/user_stor_model.dart';
 import 'package:stors_admin_panel/routes/routes.dart';
@@ -99,7 +101,7 @@ class AuthenticationRepository extends GetxController {
         'جاري تهيئة الحساب...',
         TImages.docerAnimation,
       );
-      print("خطا Future");
+      debugPrint("خطا Future");
       final results = await Future.wait([
         FirebaseFirestore.instance
             .collection(DriverModel.driverCollectionName)
@@ -110,7 +112,7 @@ class AuthenticationRepository extends GetxController {
             .doc(user.uid)
             .get(),
       ]);
-      print("خطا results");
+      debugPrint("خطا results");
 
       // 1. أغلق الديالوج أولاً
       TFullScreenLoader.stopLoading();
@@ -124,7 +126,7 @@ class AuthenticationRepository extends GetxController {
       if (driverDoc.exists) {
         bool isActive = driverDoc.data()?['isActive'] ?? false;
         if (isActive) {
-          print("خطا");
+          debugPrint("خطا");
           role = AppRole.driver;
           _redirectToHome(AppRole.driver);
         } else {
@@ -134,7 +136,7 @@ class AuthenticationRepository extends GetxController {
         }
       } else if (storeDoc.exists) {
         final status = storeDoc.data()?[StoreModel.getStoreStatus];
-        print("خطا storeDoc.exists");
+        debugPrint("خطا storeDoc.exists");
         if (status == StoreStatus.active.name || status == 'active') {
           // تأكد من المقارنة بالنص أو الـ Enum بشكل صحيح
           role = AppRole.admin;
@@ -157,7 +159,7 @@ class AuthenticationRepository extends GetxController {
         Get.offAllNamed(TRoutes.chooseUserType);
       }
     } catch (e) {
-      print("خطا catch");
+      debugPrint("خطا catch");
       TFullScreenLoader.stopLoading();
       debugPrint("Error Fetching Role: $e");
       TLoaders.errorSnackBar(
@@ -690,5 +692,27 @@ class AuthenticationRepository extends GetxController {
     }
   }
 
-  Future<void> signInWithGoogle() async {}
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final GoogleSignInAccount? userAccount = await GoogleSignIn().signIn();
+      final GoogleSignInAuthentication? googleAuth =
+          await userAccount?.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth?.accessToken,
+        idToken: googleAuth?.idToken,
+      );
+      return await _auth.signInWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw TFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw TFirebaseException(e.code).message;
+    } on FormatException catch (_) {
+      throw TFormatException();
+    } on PlatformException catch (e) {
+      throw TPlatformException(e.code).message;
+    } catch (e) {
+      if (kDebugMode) debugPrint("somthing went wrong, pleas try agin");
+      return null;
+    }
+  }
 }

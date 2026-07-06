@@ -27,7 +27,7 @@ class FormProfileScrren extends StatelessWidget {
             Obx(() {
               final isUploading = controller.isLogoLoading.value;
               final logoUrl = controller.storeM.value.storeLogo;
-              final hasLogo = logoUrl != null && logoUrl.isNotEmpty;
+              final hasLogo = logoUrl.isNotEmpty;
 
               return Center(
                 child: Stack(
@@ -321,9 +321,9 @@ class FormProfileScrren extends StatelessWidget {
     return Expanded(
       child: TRoundedContainer(
         padding: const EdgeInsets.all(TSizes.md),
-        backgroundColor: color.withOpacity(0.1),
+        backgroundColor: color.withValues(alpha: 0.1),
         showBorder: true,
-        borderColor: color.withOpacity(0.2),
+        borderColor: color.withValues(alpha: 0.2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

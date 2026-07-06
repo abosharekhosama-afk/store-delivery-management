@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:stors_admin_panel/common/widgets/containers/rounded_container.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/all_products_controller.dart';
 import 'package:stors_admin_panel/data/stor/screens/products/all_products/table/product_table.dart';
-import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/TableHeader.dart';
+import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/table_header.dart';
 import 'package:stors_admin_panel/routes/routes.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TDashboardCardsShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/dashboard_cards_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/wallet_controller.dart';
-import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/OrdersDistributionChart.dart';
-import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/SalesGrowthChart.dart';
-import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/TDashboardCard.dart';
+import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/orders_distribution_chart.dart';
+import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/sales_growth_chart.dart';
+import 'package:stors_admin_panel/data/stor/screens/dashboard/widgets/dashboard_card.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/user_stor_model.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/wallet_model.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
@@ -177,7 +177,7 @@ class DashboardMobail extends StatelessWidget {
         const SizedBox(height: 5),
         LinearProgressIndicator(
           value: rate / 100,
-          backgroundColor: color.withOpacity(0.1),
+          backgroundColor: color.withValues(alpha: 0.1),
           valueColor: AlwaysStoppedAnimation<Color>(color),
           minHeight: 8,
           borderRadius: BorderRadius.circular(10),

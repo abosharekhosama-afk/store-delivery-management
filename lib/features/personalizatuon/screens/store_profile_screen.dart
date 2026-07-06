@@ -261,8 +261,9 @@ class StoreProfileScreen extends StatelessWidget {
 
   // ويدجيت لفصل العناصر (يختفي في وضع التعديل ليترك مساحة مريحة للحقول)
   Widget _buildDivider(bool isEditing) {
-    if (isEditing)
+    if (isEditing) {
       return const SizedBox(height: 10); // مسافة بديلة عن الخط في وضع التعديل
+    }
     return Divider(color: Colors.grey.shade100, height: 20);
   }
 

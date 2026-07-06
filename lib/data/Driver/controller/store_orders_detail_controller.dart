@@ -81,6 +81,7 @@ class StoreOrdersDetailsController extends GetxController {
   }
 
   // تحديث حالة المنتج مع طباعة تفصيلية
+  // ignore: unused_element
   Future<void> _updateItemStatus(
     String orderId,
     int itemIndex,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TOrderCardShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/order_card_shimmer.dart';
 import 'package:stors_admin_panel/data/reposity/repositories.authentication/authentication_repository.dart';
 import 'package:stors_admin_panel/data/stor/controller/store_order_controller.dart';
 import 'package:stors_admin_panel/data/stor/models/store_orders_model.dart';
@@ -61,7 +61,7 @@ class OrderListTab extends StatelessWidget {
           itemBuilder: (_, index) {
             if (index < orders.length) {
               final order = orders[index];
-              return TOrderCard(order); // ويدجت الكارد الخاص بك
+              return tordercard(order); // ويدجت الكارد الخاص بك
             } else {
               return const Padding(
                 padding: EdgeInsets.all(10),
@@ -208,7 +208,7 @@ class OrderListTab extends StatelessWidget {
     }*/
   }
 
-  Widget TOrderCard(StoreOrdersModel order) {
+  Widget tordercard(StoreOrdersModel order) {
     return GestureDetector(
       onTap: () => Get.to(() => OrderDetailScreen(order: order)),
       child: Container(

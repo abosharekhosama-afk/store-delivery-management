@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TransactionShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/transaction_shimmer.dart';
 
 class TransactionListShimmer extends StatelessWidget {
   final int itemCount;

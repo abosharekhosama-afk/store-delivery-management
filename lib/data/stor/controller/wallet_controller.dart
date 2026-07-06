@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:stors_admin_panel/data/reposity/repositories.authentication/authentication_repository.dart';
@@ -63,8 +64,9 @@ class WalletController extends GetxController {
             .limit(initialLimit)
             .get();
 
-        if (querySnapshot.docs.length < initialLimit)
+        if (querySnapshot.docs.length < initialLimit) {
           hasMoreWithdrawals.value = false;
+        }
 
         if (querySnapshot.docs.isNotEmpty) {
           lastWithdrawalDoc = querySnapshot.docs.last;
@@ -83,8 +85,9 @@ class WalletController extends GetxController {
             .limit(initialLimit)
             .get();
 
-        if (querySnapshot.docs.length < initialLimit)
+        if (querySnapshot.docs.length < initialLimit) {
           hasMoreTransactions.value = false;
+        }
 
         if (querySnapshot.docs.isNotEmpty) {
           lastTransactionDoc = querySnapshot.docs.last;
@@ -111,11 +114,13 @@ class WalletController extends GetxController {
     // التحقق من صلاحية جلب المزيد بناءً على التبويب الحالي
     bool isWithdrawal = selectedFilter.value == "السحوبات";
     if (isWithdrawal &&
-        (!hasMoreWithdrawals.value || lastWithdrawalDoc == null))
+        (!hasMoreWithdrawals.value || lastWithdrawalDoc == null)) {
       return;
+    }
     if (!isWithdrawal &&
-        (!hasMoreTransactions.value || lastTransactionDoc == null))
+        (!hasMoreTransactions.value || lastTransactionDoc == null)) {
       return;
+    }
 
     isMoreLoading.value = true;
     try {
@@ -158,7 +163,7 @@ class WalletController extends GetxController {
       // إعادة تطبيق الفلترة المحلية لتشمل البيانات الجديدة المقروءة حديثاً
       _applyLocalFilter();
     } catch (e) {
-      print("Error fetching more data: $e");
+      debugPrint("Error fetching more data: $e");
     } finally {
       isMoreLoading.value = false;
     }

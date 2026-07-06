@@ -5,9 +5,273 @@ import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:stors_admin_panel/data/stor/models/product_variation_model.dart';
-import 'package:stors_admin_panel/utils/helpers/helper_functions.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
 
+class ProductVariationImageController extends GetxController {
+  static ProductVariationImageController get instance => Get.find();
+
+  // =========================
+  // CACHE / MEMORY
+  // =========================
+
+  final Map<String, String> _uploadedImagesCache = {};
+
+  final RxMap<String, Uint8List> variationImageBytes =
+      <String, Uint8List>{}.obs;
+
+  final RxMap<String, DropzoneViewController?> dropzoneControllers =
+      <String, DropzoneViewController?>{}.obs;
+
+  final ImagePicker imagePicker = ImagePicker();
+
+  // =========================
+  // NEW: FILE PATHS (IMPORTANT FOR SYNC MANAGER)
+  // =========================
+  // 🔥 هذا هو الذي سيستخدمه SyncManager
+  final RxMap<String, String> variationImagePaths = <String, String>{}.obs;
+
+  // =========================
+  // HASH / STATE MANAGEMENT
+  // =========================
+
+  final RxMap<String, String> variationImageHashes = <String, String>{}.obs;
+
+  final Map<String, Future<Uint8List>> compressionTasks = {};
+
+  final RxMap<String, String> variationImageUrls = <String, String>{}.obs;
+
+  final RxMap<String, bool> variationImageLoading = <String, bool>{}.obs;
+
+  // =========================
+  // HASH
+  // =========================
+
+  String _calculateImageHash(Uint8List bytes) {
+    return md5.convert(bytes).toString();
+  }
+
+  String generateImageHash(Uint8List bytes) {
+    if (bytes.isEmpty) return "";
+
+    final int endRange = bytes.length > 20 ? 20 : bytes.length;
+    final List<int> sampleBytes = bytes.sublist(0, endRange);
+
+    return "${bytes.length}_${bytes.hashCode}_$sampleBytes";
+  }
+
+  // =========================
+  // GETTERS
+  // =========================
+
+  String? getImageUrl(String variationId) {
+    return variationImageUrls[variationId];
+  }
+
+  Uint8List? getImageBytes(String variationId) {
+    final trimmedId = variationId.trim();
+
+    if (variationImageBytes.containsKey(trimmedId)) {
+      return variationImageBytes[trimmedId];
+    }
+    return null;
+  }
+
+  String? safeGetVariationPath(String variationId) {
+    return variationImagePaths[variationId.trim()];
+  }
+
+  // 🔥 NEW: مهم للـ SyncManager
+  String? getImagePath(String variationId) {
+    return variationImagePaths[variationId.trim()];
+  }
+
+  // =========================
+  // IMAGE PICKING
+  // =========================
+
+  Future<void> selectVariationImage(
+    BuildContext context,
+    ProductVariationModel variation,
+  ) async {
+    final String vId = variation.id.trim();
+
+    try {
+      variationImageLoading[vId] = true;
+      update();
+
+      final XFile? pickedFile = await imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 100,
+      );
+
+      if (pickedFile == null) {
+        variationImageLoading[vId] = false;
+        update();
+        return;
+      }
+
+      final Uint8List rawBytes = await pickedFile.readAsBytes();
+
+      if (rawBytes.isEmpty) {
+        throw "الملف فارغ";
+      }
+
+      // 🔥 NEW: حفظ مسار الملف مباشرة
+      variationImagePaths[vId] = pickedFile.path;
+
+      await processAndCacheImage(rawBytes, variation);
+    } catch (e) {
+      debugPrint("🚨 خطأ أثناء اختيار صورة الفاريشن ($vId): $e");
+      TLoaders.errorSnackBar(
+        title: "فشل اختيار الصورة",
+        message: "حدث خطأ أثناء معالجة الصورة",
+      );
+    } finally {
+      variationImageLoading[vId] = false;
+      update();
+    }
+  }
+
+  Future<void> selectMobileVariationImage(
+    BuildContext context,
+    ProductVariationModel variation,
+  ) async {
+    final pickedFile = await imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 100,
+    );
+
+    if (pickedFile != null) {
+      variationImagePaths[variation.id.trim()] = pickedFile.path;
+
+      final bytes = await pickedFile.readAsBytes();
+      await processAndCacheImage(bytes, variation);
+    }
+  }
+
+  Future<void> selectDesktopVariationImage(
+    ProductVariationModel variation,
+  ) async {
+    try {
+      variationImageLoading[variation.id] = true;
+
+      final XFile? pickedFile = await imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 100,
+      );
+
+      if (pickedFile != null) {
+        variationImagePaths[variation.id.trim()] = pickedFile.path;
+
+        final bytes = await pickedFile.readAsBytes();
+        await processAndCacheImage(bytes, variation);
+      }
+    } catch (e) {
+      TLoaders.errorSnackBar(title: "خطأ", message: e.toString());
+    } finally {
+      variationImageLoading[variation.id] = false;
+    }
+  }
+
+  // =========================
+  // DROP ZONE
+  // =========================
+
+  Future<void> handleDroppedFile(
+    dynamic event,
+    ProductVariationModel variation,
+  ) async {
+    try {
+      variationImageLoading[variation.id] = true;
+
+      final dropzoneController = dropzoneControllers[variation.id];
+      if (dropzoneController == null) return;
+
+      final bytes = await dropzoneController.getFileData(event);
+
+      if (bytes.isNotEmpty) {
+        await processAndCacheImage(Uint8List.fromList(bytes), variation);
+
+        TLoaders.successSnackBar(title: "نجح", message: "تم اختيار الصورة");
+      }
+    } catch (e) {
+      TLoaders.errorSnackBar(title: "خطأ", message: e.toString());
+    } finally {
+      variationImageLoading[variation.id] = false;
+    }
+  }
+
+  // =========================
+  // CORE PROCESSING
+  // =========================
+
+  Future<void> processAndCacheImage(
+    Uint8List originalBytes,
+    ProductVariationModel variation,
+  ) async {
+    final String vId = variation.id.trim();
+
+    variationImageBytes[vId] = originalBytes;
+    variationImageLoading[vId] = true;
+
+    try {
+      final String imageHash = _calculateImageHash(originalBytes);
+
+      if (_uploadedImagesCache.containsKey(imageHash)) {
+        final existingUrl = _uploadedImagesCache[imageHash]!;
+
+        variation.image = existingUrl;
+        variationImageUrls[vId] = existingUrl;
+
+        debugPrint("DEBUG: Cached image reused.");
+      } else {
+        variation.image = "";
+        variationImageUrls.remove(vId);
+
+        debugPrint("DEBUG: New image ready for upload.");
+      }
+    } catch (e) {
+      debugPrint("Error: $e");
+    } finally {
+      variationImageLoading[vId] = false;
+    }
+
+    debugPrintImageData();
+  }
+
+  // =========================
+  // CLEANUP
+  // =========================
+
+  void clearAllImages() {
+    variationImageBytes.clear();
+    variationImageUrls.clear();
+    variationImageLoading.clear();
+    variationImageHashes.clear();
+    variationImagePaths.clear(); // 🔥 مهم جداً
+    dropzoneControllers.clear();
+    _uploadedImagesCache.clear();
+  }
+
+  void debugPrintImageData() {
+    debugPrint("=== DEBUG ===");
+    debugPrint("Bytes: ${variationImageBytes.length}");
+    debugPrint("Paths: ${variationImagePaths.length}");
+    debugPrint("Cache: ${_uploadedImagesCache.length}");
+    debugPrint("=============");
+  }
+
+  void resetController() {
+    variationImageBytes.clear();
+    variationImageUrls.clear();
+    variationImageLoading.clear();
+    variationImageHashes.clear();
+    variationImagePaths.clear(); // 🔥 مهم
+    _uploadedImagesCache.clear();
+  }
+}
+
+/*
 class ProductVariationImageController extends GetxController {
   static ProductVariationImageController get instance => Get.find();
 
@@ -38,7 +302,7 @@ class ProductVariationImageController extends GetxController {
   }
 
   /// دالة توليد بصمة فريدة وسريعة جداً لمحتوى الصورة الخام لمنع التكرار
-  String _generateImageHash(Uint8List bytes) {
+  String generateImageHash(Uint8List bytes) {
     if (bytes.isEmpty) return "";
 
     // تحديد طول الجزء المراد استقطاعه (أول 20 بايت أو أقل إذا كانت الصورة أصغر)
@@ -83,7 +347,49 @@ class ProductVariationImageController extends GetxController {
     return null;
   }
 
+  Future<void> selectVariationImage(
+    BuildContext context,
+    ProductVariationModel variation,
+  ) async {
+    final String vId = variation.id.trim();
+
+    try {
+      variationImageLoading[vId] = true;
+      update();
+
+      final XFile? pickedFile = await imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 100,
+      );
+
+      if (pickedFile == null) {
+        variationImageLoading[vId] = false;
+        update();
+        return;
+      }
+
+      final Uint8List rawBytes = await pickedFile.readAsBytes();
+
+      if (rawBytes.isEmpty) {
+        throw "الملف فارغ";
+      }
+
+      // 🚀 فقط تمرير للمعالج المركزي
+      await processAndCacheImage(rawBytes, variation);
+    } catch (e) {
+      debugPrint("🚨 خطأ أثناء اختيار صورة الفاريشن ($vId): $e");
+      TLoaders.errorSnackBar(
+        title: "فشل اختيار الصورة",
+        message: "حدث خطأ أثناء معالجة الصورة",
+      );
+    } finally {
+      variationImageLoading[vId] = false;
+      update();
+    }
+  }
+
   /// --- دالة اختيار وتجهيز صورة الفاريشن الموحدة (موبايل وديسكطوب) ---
+  /*
   Future<void> selectVariationImage(
     BuildContext
     context, // تم الإبقاء عليه إذا كانت هناك حاجة إليه في الـ UI لديك
@@ -115,7 +421,7 @@ class ProductVariationImageController extends GetxController {
       if (rawBytes.isEmpty) throw "الملف المختار فارغ أو تالف.";
 
       // 4. توليد البصمة الفريدة لمحتوى الصورة لمنع التكرار
-      final String imageHash = _generateImageHash(rawBytes);
+      final String imageHash = generateImageHash(rawBytes);
       variationImageHashes[vId] = imageHash;
 
       // 5. جدولة عملية الضغط في الخلفية (Isolate) إذا لم تكن الصورة مضغوطة مسبقاً
@@ -148,7 +454,7 @@ class ProductVariationImageController extends GetxController {
       update();
     }
   }
-
+*/
   // --- اختيار الصور للموبايل والديسكطوب ---
   /*
   Future<void> selectVariationImage(
@@ -235,14 +541,17 @@ class ProductVariationImageController extends GetxController {
 
     try {
       // 2️⃣ ثانياً: الضغط في الخلفية (Isolate) دون التأثير على سلاسة التطبيق
+      /*
       final Uint8List compressedBytes =
           await THelperFunctions.compressImageDirectly(originalBytes);
-
+*/
       // استبدال البايتات الخام بالبايتات المضغوطة الممتازة في الذاكرة
-      variationImageBytes[vId] = compressedBytes;
+      //variationImageBytes[vId] = compressedBytes;
+      variationImageBytes[vId] = originalBytes;
 
       // 3️⃣ ثالثاً: حساب البصمة (Hash) بناءً على الصورة المضغوطة لتخزينها بالـ Cache
-      final String imageHash = _calculateImageHash(compressedBytes);
+      //final String imageHash = _calculateImageHash(compressedBytes);
+      final String imageHash = _calculateImageHash(originalBytes);
 
       if (_uploadedImagesCache.containsKey(imageHash)) {
         String existingUrl = _uploadedImagesCache[imageHash]!;
@@ -319,7 +628,7 @@ class ProductVariationImageController extends GetxController {
     debugPrint("DEBUG: Variation Image Controller Has Been Reset.");
   }
 }
-
+*/
 /*
 class ProductVariationImageController extends GetxController {
   static ProductVariationImageController get instance => Get.find();

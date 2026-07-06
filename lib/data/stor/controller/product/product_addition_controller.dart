@@ -12,6 +12,8 @@ import 'package:stors_admin_panel/data/stor/models/product_variation_model.dart'
 import 'package:stors_admin_panel/data/reposity/product/product_repository.dart';
 import 'package:stors_admin_panel/utils/constants/enums.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 
 /// ProductAdditionController - Controller لإدارة عملية إضافة المنتج
 /// يدير جميع بيانات المنتج ويوفر validation شامل وتتبع التغييرات
@@ -36,6 +38,10 @@ class ProductAdditionController extends GetxController {
   final GlobalKey<FormState> variationsFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> categoryFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> imagesFormKey = GlobalKey<FormState>();
+
+  String generateFileHash(Uint8List bytes) {
+    return md5.convert(bytes).toString();
+  }
 
   // ==================== REACTIVE STATE ====================
   /// النموذج الرئيسي للمنتج - يتم تحديثه reactively
@@ -705,7 +711,7 @@ class ProductAdditionController extends GetxController {
 
       // فقط استدعي الدالة الشاملة
       product.value.tags = tags;
-      await productRepository.uploadDummyData(product.value);
+      await productRepository.uploadProduct(product.value);
 
       imageController.clearAllImages();
       resetForm();

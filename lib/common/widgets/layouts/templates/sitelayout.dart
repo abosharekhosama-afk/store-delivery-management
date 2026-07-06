@@ -16,7 +16,7 @@ class TSitelayout extends StatelessWidget {
     return Obx(() {
       // نستمع هنا لتغير الشاشة الحالية من السايدبار
       final Widget screen = controller.currentScreen.value;
-      final String route = controller.activeItem.value;
+      controller.activeItem.value;
       return TResponsiveDesign(
         desktop: DesktopLayout(body: screen),
         tablet: TabletLayout(body: screen),

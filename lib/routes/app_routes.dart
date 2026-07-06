@@ -1,6 +1,6 @@
 import 'package:get/route_manager.dart';
-import 'package:stors_admin_panel/bindings/AdminBinding.dart';
-import 'package:stors_admin_panel/bindings/DriverBinding.dart';
+import 'package:stors_admin_panel/bindings/admin_binding.dart';
+import 'package:stors_admin_panel/bindings/driver_binding.dart';
 import 'package:stors_admin_panel/common/widgets/layouts/templates/sitelayout.dart';
 import 'package:stors_admin_panel/common/widgets/success_screen/success_screen.dart';
 import 'package:stors_admin_panel/data/ChooseUser/screen/choose_user_type_screen.dart';
@@ -24,7 +24,7 @@ import 'package:stors_admin_panel/data/stor/screens/products/product_details/pro
 import 'package:stors_admin_panel/data/stor/screens/wallet/wallet_screen.dart';
 import 'package:stors_admin_panel/features/features_authintication/screens/Financial/financialscreen.dart';
 import 'package:stors_admin_panel/features/features_authintication/screens/forget_password/forget_password.dart';
-import 'package:stors_admin_panel/features/features_authintication/screens/login/AccountStatusScreen.dart';
+import 'package:stors_admin_panel/features/features_authintication/screens/login/account_status_screen.dart';
 import 'package:stors_admin_panel/features/features_authintication/screens/login/login.dart';
 import 'package:stors_admin_panel/features/features_authintication/screens/regestar/regestar.dart';
 import 'package:stors_admin_panel/features/features_authintication/screens/regestar/verify_email_screen.dart';

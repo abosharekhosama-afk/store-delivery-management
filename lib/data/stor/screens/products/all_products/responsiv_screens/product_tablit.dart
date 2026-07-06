@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/common/widgets/anim/TDelayedSlideIn.dart';
+import 'package:stors_admin_panel/common/widgets/anim/delayed_slide_in.dart';
 import 'package:stors_admin_panel/common/widgets/breadcrumbs/breadcrumb_with_heading.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TProductCardShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/product_card_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/product/all_products_controller.dart';
 import 'package:stors_admin_panel/data/stor/models/product_model.dart';
-import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/TableHeader.dart';
+import 'package:stors_admin_panel/data/stor/screens/products/all_products/widgets/table_header.dart';
 import 'package:stors_admin_panel/routes/routes.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
 import 'package:iconsax/iconsax.dart';
@@ -136,10 +136,10 @@ class _TProductCardDesktop extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(TSizes.borderRadiusLg),
-        border: Border.all(color: TColors.grey.withOpacity(0.2)),
+        border: Border.all(color: TColors.grey.withValues(alpha: 0.2)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -286,7 +286,7 @@ class _QuickActionButton extends StatelessWidget {
         color: Colors.white,
         shape: BoxShape.circle,
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 5),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5),
         ],
       ),
       child: IconButton(

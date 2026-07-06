@@ -25,17 +25,17 @@ class NotificationCard extends StatelessWidget {
           // طابع زجاجي: خلفية فاتحة جداً مع شفافية
           color: isOpened
               ? (isDark ? TColors.darkContainer : Colors.white)
-              : (TColors.primary.withOpacity(0.1)),
+              : (TColors.primary.withValues(alpha: 0.1)),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isOpened
-                ? Colors.grey.withOpacity(0.1)
-                : TColors.primary.withOpacity(0.2),
+                ? Colors.grey.withValues(alpha: 0.1)
+                : TColors.primary.withValues(alpha: 0.2),
           ),
           boxShadow: [
             if (!isOpened)
               BoxShadow(
-                color: TColors.primary.withOpacity(0.05),
+                color: TColors.primary.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -53,7 +53,7 @@ class NotificationCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isOpened
                         ? Colors.grey[200]
-                        : TColors.primary.withOpacity(0.15),
+                        : TColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

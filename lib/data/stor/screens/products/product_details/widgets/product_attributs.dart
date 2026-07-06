@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:stors_admin_panel/common/widgets/chips/rounded_choice_chips.dart';
 import 'package:stors_admin_panel/common/widgets/containers/rounded_container.dart';
-import 'package:stors_admin_panel/common/widgets/texts%20copy/TProductsTitleText.dart';
+import 'package:stors_admin_panel/common/widgets/texts%20copy/products_title_text.dart';
 import 'package:stors_admin_panel/common/widgets/texts%20copy/section_heading.dart';
 import 'package:stors_admin_panel/common/widgets/texts%20copy/text_price_detail.dart';
 import 'package:stors_admin_panel/common/widgets/texts%20copy/textproductdetail.dart';
@@ -36,7 +36,7 @@ class TProductAttributs extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      sectionHeading(
+                      SectionHeading(
                         labelText: "الخيار",
                         showButtton: false,
                         padding: EdgeInsets.zero,
@@ -77,7 +77,7 @@ class TProductAttributs extends StatelessWidget {
                   (attribute) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      sectionHeading(
+                      SectionHeading(
                         labelText: attribute.name ?? "",
                         showButtton: false,
                         padding: EdgeInsets.all(0),

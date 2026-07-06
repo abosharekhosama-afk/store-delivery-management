@@ -118,12 +118,10 @@ class ProductAttributesController extends GetxController {
 
       // 4. الدوران الآمن حول كافة المتغيرات لاستخراج روابط الصور
       for (var variation in variations) {
-        if (variation.image != null &&
-            variation.image.isNotEmpty &&
-            variation.attributeValues != null &&
-            variation.attributeValues!.isNotEmpty) {
+        if (variation.image.isNotEmpty &&
+            variation.attributeValues.isNotEmpty) {
           // 🔥 الحل الحاسم: الدوران عبر entries مع تحويل القيم لنصوص بشكل صارم وآمن
-          for (var entry in variation.attributeValues!.entries) {
+          for (var entry in variation.attributeValues.entries) {
             final String attributeValue = entry.value
                 .toString(); // تحويل آمن لأي نوع قادم
             final String trimValue = attributeValue.trim();
@@ -137,7 +135,7 @@ class ProductAttributesController extends GetxController {
       }
     } catch (e) {
       // منع انهيار الشاشة وطباعة الخطأ في الـ Console لمعرفته
-      print("🚨 خطأ أثناء استخراج صور المتغيرات: $e");
+      debugPrint("🚨 خطأ أثناء استخراج صور المتغيرات: $e");
     }
   }
 
@@ -181,7 +179,7 @@ class ProductAttributesController extends GetxController {
       if (variation.attributeValues.values.contains(value)) {
         // نضع الصورة في كونتولر الصور الخاص بالمتغيرات
         // استخدمنا variation.id! للتأكد من أنه ليس null
-        print("dbg-------- ${variation.id}");
+        debugPrint("dbg-------- ${variation.id}");
         variationImageController.variationImageBytes[variation.id] = imageBytes;
       }
     }

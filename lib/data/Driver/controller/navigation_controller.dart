@@ -22,7 +22,6 @@ class NavigationController extends GetxController {
   ];
   @override
   void onInit() {
-    // TODO: implement onInit
     super.onInit();
     final notificationController = Get.put(DriverNotificationController());
     notificationController.requestPermissionOnHome();

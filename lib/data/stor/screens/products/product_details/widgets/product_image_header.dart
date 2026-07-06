@@ -100,7 +100,9 @@ class TProductImageHeader extends StatelessWidget {
                               boxShadow: [
                                 if (isSelected)
                                   BoxShadow(
-                                    color: TColors.primary.withOpacity(0.3),
+                                    color: TColors.primary.withValues(
+                                      alpha: 0.3,
+                                    ),
                                     blurRadius: 10,
                                   ),
                               ],

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:stors_admin_panel/common/widgets/login_signup/form_divider.dart';
+import 'package:stors_admin_panel/common/widgets/login_signup/social_buttons.dart';
 import 'package:stors_admin_panel/data/Driver/controller/driver_uth_ontroller.dart';
 import 'package:stors_admin_panel/data/Driver/screen/login/driver_signup_screen.dart';
 import 'package:stors_admin_panel/utils/constants/colors.dart';
+import 'package:stors_admin_panel/utils/constants/sizes.dart';
 
 class DriverLoginScreen extends StatelessWidget {
   const DriverLoginScreen({super.key});
@@ -85,10 +88,25 @@ class DriverLoginScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: TSizes.spaceBtwSections),
+              TFormDivider(dividerText: "او"),
+              Tsocialbuttons(
+                onTap: () => DriverAuthController.instance.googleSignIn(),
+              ),
+              const SizedBox(height: TSizes.spaceBtwSections),
 
-              TextButton(
-                onPressed: () => Get.to(() => DriverSignupScreen()),
-                child: const Text("ليس لديك حساب؟ سجل كمندوب الآن"),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text("ليس لديك حساب؟"),
+                  TextButton(
+                    onPressed: () => Get.to(() => DriverSignupScreen()),
+                    child: const Text(
+                      "سجل كمندوب الآن",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

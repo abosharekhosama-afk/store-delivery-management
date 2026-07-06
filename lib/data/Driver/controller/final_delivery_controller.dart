@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:stors_admin_panel/data/reposity/driver/delivery_epository.dart';
+import 'package:stors_admin_panel/data/reposity/driver/delivery_repository.dart';
 import 'package:stors_admin_panel/data/stor/models/order_model.dart';
 import 'package:stors_admin_panel/utils/popups/loaders.dart';
 

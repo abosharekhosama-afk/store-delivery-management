@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:stors_admin_panel/common/widgets/anim/TDelayedSlideIn.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TransactionListShimmer.dart';
-import 'package:stors_admin_panel/common/widgets/shimmers/TransactionShimmer.dart';
+import 'package:stors_admin_panel/common/widgets/anim/delayed_slide_in.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/transaction_list_shimmer.dart';
+import 'package:stors_admin_panel/common/widgets/shimmers/transaction_shimmer.dart';
 import 'package:stors_admin_panel/data/stor/controller/wallet_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:stors_admin_panel/features/features_authintication/models/user_stor_model.dart';
@@ -337,11 +337,11 @@ class WalletScreen extends StatelessWidget {
               margin: const EdgeInsets.all(16.0),
               padding: const EdgeInsets.all(6.0),
               decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(
-                  0.08,
+                color: Colors.grey.withValues(
+                  alpha: 0.08,
                 ), // خلفية ناعمة محيطة بالشريط
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
               ),
               child: Row(
                 children:
@@ -372,7 +372,9 @@ class WalletScreen extends StatelessWidget {
                                 boxShadow: [
                                   if (isSelected)
                                     BoxShadow(
-                                      color: TColors.primary.withOpacity(0.3),
+                                      color: TColors.primary.withValues(
+                                        alpha: 0.3,
+                                      ),
                                       blurRadius: 10,
                                       offset: const Offset(0, 4),
                                     ),
@@ -901,7 +903,7 @@ class WalletScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 20),
-                Divider(color: Colors.white.withOpacity(0.1)),
+                Divider(color: Colors.white.withValues(alpha: 0.1)),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:stors_admin_panel/features/features_authintication/controllers/signup_controllers.dart';
-import 'package:stors_admin_panel/features/features_authintication/screens/regestar/widgets/TTermsAndConditionChekBox.dart';
+import 'package:stors_admin_panel/features/features_authintication/screens/regestar/widgets/terms_and_condition_chekbox.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
 import 'package:stors_admin_panel/utils/validators/validation.dart';
 

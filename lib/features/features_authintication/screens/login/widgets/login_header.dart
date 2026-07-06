@@ -12,20 +12,22 @@ class TLoginHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Image(
-            image: AssetImage(TImages.darkAppLogo),
-            width: 100,
-            height: 100,
-          ),
-          const SizedBox(height: TSizes.spaceBtwSections),
+          Image(image: AssetImage(TImages.darkAppLogo), width: 90, height: 90),
+
+          const SizedBox(height: TSizes.spaceBtwItems),
+
           Text(
-            "مرحبا بك مجددا",
-            style: Theme.of(context).textTheme.headlineMedium,
+            "مرحباً بك 👋",
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium!.copyWith(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: TSizes.sm),
+
+          const SizedBox(height: 4),
+
           Text(
-            "تسجيل الدخول",
-            style: Theme.of(context).textTheme.headlineMedium,
+            "سجّل الدخول للوصول إلى حسابك بأمان",
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),

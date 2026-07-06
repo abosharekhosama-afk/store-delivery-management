@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stors_admin_panel/common/widgets/breadcrumbs/breadcrumb_with_heading.dart';
-import 'package:stors_admin_panel/features/personalizatuon/screens/profile/widgets/StoreProfileContent.dart';
+import 'package:stors_admin_panel/features/personalizatuon/screens/profile/widgets/store_profile_content.dart';
 import 'package:stors_admin_panel/features/personalizatuon/screens/profile/widgets/profile_screen.dart';
 import 'package:stors_admin_panel/utils/constants/sizes.dart';
 

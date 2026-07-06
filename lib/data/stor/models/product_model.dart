@@ -190,6 +190,59 @@ class ProductModel extends HiveObject {
   }
 
   /// من Snapshot (للمستند الواحد)
+  factory ProductModel.fromJson(Map<String, dynamic> document) {
+    if (document.isEmpty) return ProductModel.empty();
+    final data = document;
+    return ProductModel(
+      id: data[TProductFields.id] ?? "",
+      storId: data[TProductFields.storId] ?? "",
+      title: data[TProductFields.title] ?? "",
+      stock: data[TProductFields.stock] ?? 0,
+      price: double.parse((data[TProductFields.price] ?? 0.0).toString()),
+      thumbnail: data[TProductFields.thumbnail] ?? "",
+      sku: data[TProductFields.sku],
+      salePrice: double.parse(
+        (data[TProductFields.salePrice] ?? 0.0).toString(),
+      ),
+      categoryId: data[TProductFields.categoryId] ?? "",
+      description: data[TProductFields.description] ?? "",
+      isFeatured: data[TProductFields.isFeatured] ?? false,
+      sortId: data[TProductFields.sortId] ?? 0,
+      productType: data[TProductFields.productType] ?? ProductType.single.name,
+      titleLowercase: data[TProductFields.titleLowercase] ?? "",
+      date: data[TProductFields.date] != null
+          ? (data[TProductFields.date] as Timestamp).toDate()
+          : null,
+      tags: data[TProductFields.tags] != null
+          ? List<String>.from(data[TProductFields.tags])
+          : [],
+      images: data[TProductFields.images] != null
+          ? List<String>.from(data[TProductFields.images])
+          : [],
+      searchKeywords: data[TProductFields.searchKeywords] != null
+          ? List<String>.from(data[TProductFields.searchKeywords])
+          : [],
+      brande: data[TProductFields.brande] != null
+          ? BrandModel.fromJson(data[TProductFields.brande])
+          : BrandModel.empty(),
+      productVisibility: ProductVisibility.values.firstWhere(
+        (v) => v.name == data[TProductFields.productVisibility],
+        orElse: () => ProductVisibility.published,
+      ),
+      productAttribute:
+          (data[TProductFields.productAttribute] as List<dynamic>?)
+              ?.map((e) => ProductAttributeModel.fromJson(e))
+              .toList() ??
+          [],
+      productVariation:
+          (data[TProductFields.productVariation] as List<dynamic>?)
+              ?.map((e) => ProductVariationModel.fromJson(e))
+              .toList() ??
+          [],
+    );
+  }
+
+  /// من Snapshot (للمستند الواحد)
   factory ProductModel.fromSnapshot(
     DocumentSnapshot<Map<String, dynamic>> document,
   ) {
